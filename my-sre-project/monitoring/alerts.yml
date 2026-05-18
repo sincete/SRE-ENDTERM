@@ -1,0 +1,66 @@
+groups:
+  - name: service_availability
+    rules:
+
+      - alert: ServiceDown
+        expr: up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} is down"
+          description: "{{ $labels.job }} has been unreachable for more than 30 seconds."
+
+      - alert: HighErrorRate
+        expr: rate(order_errors_total[1m]) > 0.1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate in Order Service"
+          description: "Order service error rate exceeded 0.1 errors/sec for 1 minute."
+
+      - alert: OrderDatabaseDisconnected
+        expr: order_db_connected == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Order Service lost database connection"
+          description: "order_db_connected metric is 0 — DB unreachable for 30+ seconds."
+
+      - alert: HighRequestRate
+        expr: rate(order_requests_total[1m]) > 50
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High load on Order Service"
+          description: "Order service receiving more than 50 req/sec for 2 minutes."
+
+      - alert: AuthHighRequestRate
+        expr: rate(auth_requests_total[1m]) > 50
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High load on Auth Service"
+          description: "Auth service receiving more than 50 req/sec for 2 minutes."
+      
+      - alert: PaymentHighErrorRate
+        expr: rate(payment_errors_total[1m]) > 0.05
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High payment error rate"
+          description: "Payment service error rate exceeded 0.05/sec for 1 minute."
+
+      - alert: NotificationServiceDown
+        expr: up{job='notification-service'} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Notification Service is down"
+          description: "Notification service unreachable for 30+ seconds."  

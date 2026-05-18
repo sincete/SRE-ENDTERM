@@ -1,0 +1,114 @@
+{
+  "__inputs": [],
+  "__requires": [],
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "unit": "reqps" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "legend": { "displayMode": "list" }, "tooltip": { "mode": "single" } },
+      "targets": [
+        {
+          "expr": "rate(auth_requests_total[1m])",
+          "legendFormat": "auth",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(product_requests_total[1m])",
+          "legendFormat": "product",
+          "refId": "B"
+        },
+        {
+          "expr": "rate(order_requests_total[1m])",
+          "legendFormat": "order",
+          "refId": "C"
+        },
+        {
+          "expr": "rate(user_requests_total[1m])",
+          "legendFormat": "user",
+          "refId": "D"
+        },
+        {
+          "expr": "rate(chat_requests_total[1m])",
+          "legendFormat": "chat",
+          "refId": "E"
+        }
+      ],
+      "title": "Request rate per service (req/sec)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "thresholds" }, "mappings": [
+          { "options": { "0": { "color": "red", "text": "DOWN" }, "1": { "color": "green", "text": "UP" } }, "type": "value" }
+        ], "thresholds": { "steps": [{ "color": "red", "value": 0 }, { "color": "green", "value": 1 }] } },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "id": 2,
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "up{job='auth-service'}",    "legendFormat": "auth",    "refId": "A" },
+        { "expr": "up{job='product-service'}", "legendFormat": "product", "refId": "B" },
+        { "expr": "up{job='order-service'}",   "legendFormat": "order",   "refId": "C" },
+        { "expr": "up{job='user-service'}",    "legendFormat": "user",    "refId": "D" },
+        { "expr": "up{job='chat-service'}",    "legendFormat": "chat",    "refId": "E" }
+      ],
+      "title": "Service availability (UP/DOWN)",
+      "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "palette-classic" }, "unit": "short" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "id": 3,
+      "targets": [
+        {
+          "expr": "rate(order_errors_total[1m])",
+          "legendFormat": "order errors/sec",
+          "refId": "A"
+        }
+      ],
+      "title": "Order Service error rate",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {
+        "defaults": { "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "red", "value": 0 }, { "color": "green", "value": 1 }] }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "id": 4,
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "order_db_connected", "legendFormat": "DB connection", "refId": "A" }
+      ],
+      "title": "Order Service — DB connection status",
+      "type": "stat"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 36,
+  "style": "dark",
+  "tags": ["sre"],
+  "title": "SRE Microservices Dashboard",
+  "uid": "sre-main",
+  "version": 1
+}

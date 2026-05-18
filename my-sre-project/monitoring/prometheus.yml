@@ -1,0 +1,39 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - "alerts.yml"
+
+scrape_configs:
+  - job_name: 'auth-service'
+    static_configs:
+      - targets: ['auth:8000']
+
+  - job_name: 'product-service'
+    static_configs:
+      - targets: ['product:8000']
+
+  - job_name: 'order-service'
+    static_configs:
+      - targets: ['order:8000']
+
+  - job_name: 'user-service'
+    static_configs:
+      - targets: ['user:8000']
+
+  - job_name: 'chat-service'
+    static_configs:
+      - targets: ['chat:8000']
+
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'payment-service'
+    static_configs:
+      - targets: ['payment:8000']
+
+  - job_name: 'notification-service'
+    static_configs:
+      - targets: ['notification:8000']  

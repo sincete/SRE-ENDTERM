@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SRE Microservices Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; display: flex; }
+        nav { width: 200px; background: #2c3e50; color: white; height: 100vh; padding: 20px; }
+        main { flex-grow: 1; padding: 40px; background: #ecf0f1; }
+        .service-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .status-up { color: green; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <nav>
+        <h2>SRE Project</h2>
+        <p>• Auth Service</p>
+        <p>• Product Catalog</p>
+        <p>• Order System</p>
+        <p>• Chat Service</p>
+    </nav>
+    <main>
+        <h1>System Overview</h1>
+        <div class="service-card">
+            <h3>User Interface (Nginx)</h3>
+            <p>Status: <span class="status-up">Operational</span></p>
+            <button onclick="alert('Order created!')">Create Test Order</button>
+        </div>
+        <div class="service-card">
+            <h3>Backend Connectivity</h3>
+            <p>Monitoring: <a href="http://localhost:9090" target="_blank">Prometheus</a></p>
+            <p>Visualization: <a href="http://localhost:3000" target="_blank">Grafana</a></p>
+        </div>
+    </main>
+</body>
+</html>

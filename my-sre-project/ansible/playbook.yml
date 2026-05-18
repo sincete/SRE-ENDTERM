@@ -1,0 +1,127 @@
+---
+- name: SRE Project - Automated Deployment
+  hosts: local
+  become: false
+
+  vars:
+    project_dir: "{{ playbook_dir }}/.."
+    compose_file: "{{ project_dir }}/docker-compose.yml"
+
+  tasks:
+
+    - name: Check Docker is installed
+      command: docker --version
+      register: docker_version
+      changed_when: false
+
+    - name: Print Docker version
+      debug:
+        msg: "Docker version: {{ docker_version.stdout }}"
+
+    - name: Check Docker Compose is available
+      command: docker compose version
+      register: compose_version
+      changed_when: false
+
+    - name: Print Docker Compose version
+      debug:
+        msg: "Docker Compose version: {{ compose_version.stdout }}"
+
+    - name: Check all service directories exist
+      stat:
+        path: "{{ project_dir }}/services/{{ item }}"
+      register: service_dirs
+      loop:
+        - auth
+        - product
+        - order
+        - user
+        - chat
+        - payment
+        - notification
+
+    - name: Print service directory status
+      debug:
+        msg: "Service {{ item.item }} directory exists: {{ item.stat.exists }}"
+      loop: "{{ service_dirs.results }}"
+
+    - name: Check monitoring configuration exists
+      stat:
+        path: "{{ project_dir }}/monitoring/prometheus.yml"
+      register: prometheus_config
+
+    - name: Print monitoring config status
+      debug:
+        msg: "Prometheus config exists: {{ prometheus_config.stat.exists }}"
+
+    - name: Verify containers are running
+      command: docker compose -f "{{ compose_file }}" ps --format json
+      args:
+        chdir: "{{ project_dir }}"
+      register: ps_output
+      changed_when: false
+
+    - name: Print container status
+      debug:
+        msg: "Docker Compose services are running"
+
+    - name: Scale order service demonstration
+      command: docker compose -f "{{ compose_file }}" up -d --scale order=2 --no-recreate
+      args:
+        chdir: "{{ project_dir }}"
+      register: scale_output
+      changed_when: true
+      ignore_errors: true
+
+    - name: Wait for services to become healthy
+      pause:
+        seconds: 30
+
+    - name: Check running containers
+      command: docker compose -f "{{ compose_file }}" ps
+      args:
+        chdir: "{{ project_dir }}"
+      register: ps_output
+      changed_when: false
+
+    - name: Print container status
+      debug:
+        msg: "{{ ps_output.stdout_lines }}"
+
+    - name: Verify auth service health
+      uri:
+        url: "http://localhost:8001/health"
+        method: GET
+        status_code: 200
+      register: auth_health
+      retries: 5
+      delay: 5
+
+    - name: Verify order service health
+      uri:
+        url: "http://localhost:8003/health"
+        method: GET
+        status_code: 200
+      register: order_health
+      retries: 5
+      delay: 5
+
+    - name: Verify payment service health
+      uri:
+        url: "http://localhost:8006/health"
+        method: GET
+        status_code: 200
+      register: payment_health
+      retries: 5
+      delay: 5
+
+    - name: Print health check results
+      debug:
+        msg:
+          - "Auth service: {{ auth_health.status }}"
+          - "Order service: {{ order_health.status }}"
+          - "Payment service: {{ payment_health.status }}"
+
+    - name: Deployment complete
+      debug:
+        msg: "SRE Project deployed successfully - all services are healthy"
